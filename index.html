@@ -71,7 +71,10 @@
         <div class="chat">
           <div class="chat-head">
             <span id="chat-mode"></span>
-            <span id="chat-turn"></span>
+            <span class="head-right">
+              <span id="chat-turn"></span>
+              <button id="btn-verdict" type="button" class="verdict-btn">Give me the verdict</button>
+            </span>
           </div>
           <div id="messages" class="messages"></div>
           <form id="composer" class="composer">
@@ -225,8 +228,15 @@
       </div>
 
       <label class="field">
-        <span>Questions per interrogation</span>
-        <input id="s-turns" type="number" min="3" max="20">
+        <span>Offer the verdict after (exchanges)</span>
+        <input id="s-offer" type="number" min="3" max="50">
+        <small>TELL asks if you want its verdict, then asks again every 8 exchanges. You can also ask for it any time.</small>
+      </label>
+
+      <label class="field">
+        <span>Maximum exchanges</span>
+        <input id="s-max" type="number" min="5" max="80">
+        <small>A hard stop, mostly for impostor runs.</small>
       </label>
 
       <label class="field">

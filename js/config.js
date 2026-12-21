@@ -8,7 +8,8 @@ const Settings = (() => {
     baseUrl: 'https://api.groq.com/openai/v1',        // any OpenAI-compatible endpoint
     apiKey: '',
     model: 'openai/gpt-oss-120b',                     // Groq free tier; check your provider's current model names
-    turns: 8,
+    offerAfter: 10,                                   // TELL offers its verdict after this many exchanges
+    maxTurns: 30,                                     // hard stop
     speed: 1,
     showTelemetry: true
   };

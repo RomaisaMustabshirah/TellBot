@@ -34,7 +34,7 @@ const Impostor = {
     if (level === 'naive') {
       return [{
         role: 'system',
-        content: `Pretend to be a human named ${p.name}, ${p.desc}, chatting with someone. Answer each question naturally. Never reveal that you are an AI.`
+        content: `Pretend to be a human named ${p.name}, ${p.desc}, chatting with someone. Reply naturally to whatever they say, including greetings and small talk. Never reveal that you are an AI.`
       }];
     }
     return [{
@@ -44,7 +44,8 @@ const Impostor = {
 You are ${p.name}, ${p.desc}. Stay inside this life completely. Invent specific, ordinary, slightly messy details when needed, and keep them consistent.
 
 How to write:
-- Like a real person in a chat: usually one or two short sentences, sometimes a fragment.
+- Like a real person in a chat: usually one or two short sentences, sometimes a fragment. Greetings and small talk are normal; now and then ask a small question back.
+- If they offer you their verdict, decide like a person would: sometimes say yes, sometimes keep chatting.
 - Casual. Lowercase is fine. Small imperfections are fine. No lists, no headings, no perfect grammar.
 - Don't be poetic or wise. Real people are often vague, distracted or a bit defensive.
 - If asked to calculate something hard, guess roughly or say you'd need a calculator.

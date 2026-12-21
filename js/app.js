@@ -14,7 +14,10 @@
     batch: false,
     mode: 'human',
     turn: 0,
-    maxTurns: 8,
+    offerAfter: 10,
+    maxTurns: 30,
+    lastOfferTurn: -1,
+    forceVerdict: false,
     interMsgs: [],
     impMsgs: [],
     transcript: [],
@@ -65,7 +68,7 @@
   }
 
   function updateTurn() {
-    $('#chat-turn').textContent = `Question ${Math.min(state.turn + 1, state.maxTurns)} / ${state.maxTurns}`;
+    $('#chat-turn').textContent = `Exchange ${state.turn + 1}` + (state.turn >= state.offerAfter ? ' · verdict ready' : '');
   }
 
   function renderTelemetry(rec, now) {
@@ -108,7 +111,10 @@
       running: true,
       mode,
       turn: 0,
-      maxTurns: clampInt(s.turns, 3, 20),
+      offerAfter: clampInt(s.offerAfter, 3, 50),
+      maxTurns: Math.max(clampInt(s.maxTurns, 5, 80), clampInt(s.offerAfter, 3, 50) + 1),
+      lastOfferTurn: -1,
+      forceVerdict: false,
       interMsgs: Interrogator.init(),
       impMsgs: [],
       transcript: [],
@@ -134,6 +140,7 @@
       $('#input').readOnly = mode !== 'human';
       $('#input').placeholder = mode === 'human' ? 'Type your answer…' : 'The impostor types here…';
       setComposer(false);
+      $('#btn-verdict').disabled = false;
       renderTelemetry(state.rec, 0);
       show('chat');
       addMsg('system', mode === 'human'
@@ -147,11 +154,24 @@
   async function nextQuestion() {
     const sid = state.sid;
     updateTurn();
+    if (state.forceVerdict) return finish();
+
+    const offer = state.turn >= state.offerAfter &&
+                  (state.turn - state.offerAfter) % 8 === 0 &&
+                  state.lastOfferTurn !== state.turn;
+    const lastSubject = [...state.transcript].reverse().find(t => t.who === 'subject');
+    const ctx = {
+      turn: state.turn,
+      offer,
+      lastWasOffer: state.lastOfferTurn === state.turn - 1,
+      userText: lastSubject ? lastSubject.text : ''
+    };
+
     const dots = addMsg('bot typing-dots', '');
-    let q;
+    let res;
     try {
       if (LLM.isDemo() && !state.batch) await sleep(rand(600, 1200));
-      q = await Interrogator.ask(state.interMsgs, state.signals, state.maxTurns - state.turn);
+      res = await Interrogator.ask(state.interMsgs, state.signals, ctx);
     } catch (e) {
       dots && dots.remove();
       return fail(e);
@@ -159,9 +179,13 @@
     dots && dots.remove();
     if (sid !== state.sid) return;
 
-    state.interMsgs.push({ role: 'assistant', content: q });
+    const q = res.message;
+    state.interMsgs.push({ role: 'assistant', content: JSON.stringify({ message: q, wants_verdict: res.wantsVerdict }) });
     state.transcript.push({ who: 'judge', text: q });
     addMsg('bot', q);
+
+    if (res.wantsVerdict || state.forceVerdict) return finish();
+    if (offer) state.lastOfferTurn = state.turn;
 
     if (state.mode === 'human') beginHumanTurn();
     else return impostorTurn(q);
@@ -229,12 +253,19 @@
     if (state.mode !== 'human') state.impMsgs.push({ role: 'assistant', content: text });
 
     state.turn++;
-    if (state.turn >= state.maxTurns) return finish();
+    if (state.turn >= state.maxTurns) {
+      const bye = "That's enough. I've made up my mind.";
+      state.transcript.push({ who: 'judge', text: bye });
+      addMsg('bot', bye);
+      return finish();
+    }
     return nextQuestion();
   }
 
   async function finish() {
     const sid = state.sid;
+    state.awaitingHuman = false;
+    $('#btn-verdict').disabled = true;
     clearInterval(state.idleTimer);
     setComposer(false);
     const typing = Signals.typingScore(state.signals);
@@ -400,7 +431,8 @@
     $('#s-base').value = s.baseUrl;
     $('#s-key').value = s.apiKey;
     $('#s-model').value = s.model;
-    $('#s-turns').value = s.turns;
+    $('#s-offer').value = s.offerAfter;
+    $('#s-max').value = s.maxTurns;
     $('#s-speed').value = String(s.speed);
     $('#s-telemetry').checked = !!s.showTelemetry;
     toggleBackendFields();
@@ -419,7 +451,8 @@
       baseUrl: $('#s-base').value.trim() || Settings.defaults.baseUrl,
       apiKey: $('#s-key').value.trim(),
       model: $('#s-model').value.trim() || Settings.defaults.model,
-      turns: clampInt($('#s-turns').value, 3, 20),
+      offerAfter: clampInt($('#s-offer').value, 3, 50),
+      maxTurns: clampInt($('#s-max').value, 5, 80),
       speed: Number($('#s-speed').value) || 1,
       showTelemetry: $('#s-telemetry').checked
     });
@@ -446,6 +479,21 @@
   });
 
   $('#btn-again').addEventListener('click', () => show('intro'));
+
+  $('#btn-verdict').addEventListener('click', () => {
+    if (!state.running || state.batch) return;
+    if (state.turn < 1) return toast('Answer at least one question first.');
+    state.forceVerdict = true;
+    $('#btn-verdict').disabled = true;
+    if (state.awaitingHuman) {
+      const line = 'You want it now? Alright. Give me a moment.';
+      state.transcript.push({ who: 'judge', text: line });
+      addMsg('bot', line);
+      finish();
+    } else {
+      toast('TELL will give its verdict after this answer.');
+    }
+  });
 
   $('#input').addEventListener('input', e => {
     e.target.style.height = 'auto';
