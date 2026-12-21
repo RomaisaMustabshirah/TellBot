@@ -105,6 +105,19 @@
     <!-- VERDICT -->
     <section id="screen-verdict" class="screen">
       <div class="verdict">
+        <div id="v-guess" class="guess">
+          <div class="label">Before the verdict</div>
+          <p class="guess-q">Be honest: did you guess what TellBot was really doing before it told you?</p>
+          <div class="guess-opts">
+            <button class="ghost" data-guess="early">Yes, early on</button>
+            <button class="ghost" data-guess="middle">Somewhere in the middle</button>
+            <button class="ghost" data-guess="late">Only near the end</button>
+            <button class="ghost" data-guess="never">No, not at all</button>
+          </div>
+          <button id="guess-skip" class="link-btn">Skip</button>
+        </div>
+
+        <div id="v-body">
         <div class="label">TellBot's verdict</div>
         <div id="v-word" class="word">—</div>
         <div class="label" id="v-conf-label">Confidence</div>
@@ -123,8 +136,9 @@
         </div>
 
         <div class="actions">
-          <button id="btn-again" class="primary">New interrogation</button>
+          <button id="btn-again" class="primary">New conversation</button>
           <button data-go="lab" class="ghost">Open the Lab</button>
+        </div>
         </div>
       </div>
     </section>
@@ -157,6 +171,12 @@
         </div>
 
         <div class="card">
+          <h2>Two deceptions</h2>
+          <p class="sub">The impostor lies about what it is. TellBot hides what it's doing. Which trick works better?</p>
+          <div id="lab-deception"></div>
+        </div>
+
+        <div class="card wide">
           <h2>Run impostors in bulk</h2>
           <p class="sub">Runs at full speed in the background. Each run uses AI requests.</p>
           <div class="batch">

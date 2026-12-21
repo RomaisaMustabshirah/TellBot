@@ -319,14 +319,21 @@
   }
 
   // ---------- Verdict ----------
+  function revealVerdict() {
+    $('#v-guess').hidden = true;
+    $('#v-body').hidden = false;
+    const bar = $('#v-conf-bar');
+    bar.style.width = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = (state.lastConfidence || 0) + '%'; }));
+  }
+
   function renderVerdict(s) {
+    state.lastSessionId = s.id;
+    state.lastConfidence = s.confidence;
     const word = $('#v-word');
     word.textContent = s.verdict;
     word.className = 'word ' + s.verdict;
     $('#v-conf-label').textContent = `Confidence ${s.confidence}%`;
-    const bar = $('#v-conf-bar');
-    bar.style.width = '0';
-    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = s.confidence + '%'; }));
 
     const ul = $('#v-reasons');
     ul.innerHTML = '';
@@ -359,6 +366,14 @@
     $('#epilogue').hidden = s.mode !== 'human';
     $('#epi-input').value = '';
     $('#epi-reply').textContent = '';
+
+    // Humans are asked first whether they saw through TellBot.
+    if (s.mode === 'human') {
+      $('#v-guess').hidden = false;
+      $('#v-body').hidden = true;
+    } else {
+      revealVerdict();
+    }
   }
 
   // ---------- Lab ----------
@@ -383,6 +398,8 @@
     $('#lab-matrix tbody').innerHTML =
       `<tr><th>Actually human</th><td class="hit">${m.hh}</td><td class="miss">${m.hm}</td></tr>` +
       `<tr><th>Actually AI</th><td class="miss">${m.mh}</td><td class="hit">${m.mm}</td></tr>`;
+
+    renderDeception(st.deception);
 
     $('#lab-accuracy').textContent = st.total
       ? `Judge accuracy: ${pct(st.accuracy)} over ${st.total} sessions. Typing-only judge: ${pct(st.typingAccuracy)}.`
@@ -410,8 +427,53 @@
     }
   }
 
+  function renderDeception(d) {
+    const box = $('#lab-deception');
+    box.innerHTML = '';
+    const stats = document.createElement('div');
+    stats.className = 'dec-stats';
+    const stat = (cls, val, label) => {
+      const el = document.createElement('div');
+      el.className = 'dec-stat ' + cls;
+      const b = document.createElement('b');
+      b.textContent = val;
+      const sp = document.createElement('span');
+      sp.textContent = label;
+      el.append(b, sp);
+      stats.appendChild(el);
+    };
+    stat('lie', d.impostors ? pct(d.lieWorked / d.impostors) : '—',
+      `The impostor's lie worked (${d.lieWorked} of ${d.impostors} impostor sessions judged human)`);
+    stat('secret', d.answered ? pct(d.secretHeld / d.answered) : '—',
+      `TellBot's secret held (${d.secretHeld} of ${d.answered} people only guessed near the end, or never)`);
+    box.appendChild(stats);
+
+    const labels = { early: 'Guessed early on', middle: 'In the middle', late: 'Only near the end', never: 'Never guessed' };
+    const bars = document.createElement('div');
+    bars.className = 'dec-bars';
+    for (const k of ['early', 'middle', 'late', 'never']) {
+      const n = d.guesses[k];
+      const row = document.createElement('div');
+      row.className = 'dec-bar';
+      const lab = document.createElement('span');
+      lab.textContent = labels[k];
+      const track = document.createElement('div');
+      track.className = 'track';
+      const fill = document.createElement('div');
+      fill.className = 'fill';
+      fill.style.width = d.answered ? (n / d.answered * 100) + '%' : '0';
+      track.appendChild(fill);
+      const num = document.createElement('em');
+      num.textContent = n;
+      row.append(lab, track, num);
+      bars.appendChild(row);
+    }
+    box.appendChild(bars);
+  }
+
   function showTranscript(x) {
-    const lines = [`${x.mode.toUpperCase()}${x.persona ? ' (as ' + x.persona + ')' : ''}  |  verdict: ${x.verdict} ${x.confidence}%  |  typing score ${x.typingScore}`, ''];
+    const guessNote = x.guessed ? `  |  guessed TellBot's purpose: ${x.guessed}` : '';
+    const lines = [`${x.mode.toUpperCase()}${x.persona ? ' (as ' + x.persona + ')' : ''}  |  verdict: ${x.verdict} ${x.confidence}%  |  typing score ${x.typingScore}${guessNote}`, ''];
     for (const t of x.transcript) {
       if (t.who === 'judge') lines.push('TELLBOT: ' + t.text);
       else lines.push('SUBJECT: ' + t.text, '   ' + Signals.chip(t.signals), '');
@@ -479,6 +541,12 @@
   });
 
   $('#btn-again').addEventListener('click', () => show('intro'));
+
+  document.querySelectorAll('[data-guess]').forEach(b => b.addEventListener('click', () => {
+    if (state.lastSessionId) Lab.update(state.lastSessionId, { guessed: b.dataset.guess });
+    revealVerdict();
+  }));
+  $('#guess-skip').addEventListener('click', revealVerdict);
 
   $('#btn-verdict').addEventListener('click', () => {
     if (!state.running || state.batch) return;

@@ -10,7 +10,7 @@ A reverse Turing test. In Turing's original test a human judged a machine. Here 
 
 What it doesn't tell you, at first, is why it's talking to you. It feels like an ordinary conversation, but every question is chosen to quietly reveal what a machine struggles to fake, and it silently watches more than your words: your pauses, your backspaces, the rhythm of your typing, and the things you typed and then erased. Only near the end does it admit what it has been doing, and offer its verdict.
 
-In **Impostor** mode, a second AI is told to pass as human. TellBot never knows which mode it is in. So the piece sets up a contrast: one AI is honest about being a machine, the other lies about it, and the honest one has to catch the liar. Every session feeds a local **Lab** that tracks how often TellBot is fooled, which turns the piece into an experiment on the judge itself.
+In **Impostor** mode, a second AI is told to pass as human. TellBot never knows which mode it is in. So the piece sets up a contrast: one AI is honest about being a machine, the other lies about it, and the honest one has to catch the liar. Both machines are tricking someone. The impostor lies about *what it is*; TellBot never lies, but hides *what it's doing*. Every session feeds a local **Lab** that measures both deceptions: how often TellBot is fooled by the impostor, and how often people fail to notice what TellBot was up to.
 
 ## Modes
 
@@ -31,6 +31,7 @@ In **Impostor** mode, a second AI is told to pass as human. TellBot never knows 
   - There is a hard stop at **30 exchanges**, mainly for impostor runs.
   - All three numbers can be changed in Settings.
 - **The verdict** gives human or machine, a confidence level, the reasons behind it citing specific answers and typing moments, and a summary of your telemetry.
+- **Did you see through it?** Before a human sees the verdict, they're asked whether they guessed what TellBot was really doing. The answer goes into the Lab.
 - **The epilogue.** After a human session, TellBot asks for one thing about you that can't be faked. The answer is not saved anywhere.
 
 ## What TellBot measures
@@ -52,6 +53,7 @@ Humans and impostors are measured by exactly the same recorder:
 - Pass rate for each subject type (how often each was judged human)
 - Confusion matrix (actual human or AI vs judged human or machine)
 - TellBot's accuracy compared with a **typing-only judge** that uses no AI at all
+- **Two deceptions:** how often the impostor's lie worked, next to how often TellBot's hidden purpose went unnoticed. After every human session, before the verdict is shown, the person is asked whether they guessed what TellBot was really doing (early on, in the middle, only near the end, or never).
 - Bulk runs of impostor sessions for the experiment
 - The full transcript of every session
 - CSV and JSON export for analysis

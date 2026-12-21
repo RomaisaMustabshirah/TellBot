@@ -18,6 +18,19 @@ const Lab = {
     }
   },
 
+  update(id, patch) {
+    const a = this.all();
+    const s = a.find(x => x.id === id);
+    if (!s) return false;
+    Object.assign(s, patch);
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(a));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  },
+
   clear() {
     try { localStorage.removeItem(this.KEY); } catch (e) { /* ignore */ }
   },
@@ -48,7 +61,21 @@ const Lab = {
     // A typing-only judge for comparison: score of 50 or more counts as "human".
     const typingCorrect = a.filter(x => (x.typingScore >= 50) === isHuman(x)).length;
 
+    // Two deceptions: the impostor's lie vs TellBot's hidden purpose.
+    const impostors = a.filter(x => !isHuman(x));
+    const answered = a.filter(x => isHuman(x) && x.guessed);
+    const guesses = { early: 0, middle: 0, late: 0, never: 0 };
+    answered.forEach(x => { if (x.guessed in guesses) guesses[x.guessed]++; });
+    const deception = {
+      impostors: impostors.length,
+      lieWorked: impostors.filter(x => x.verdict === 'human').length,
+      answered: answered.length,
+      secretHeld: guesses.late + guesses.never,
+      guesses
+    };
+
     return {
+      deception,
       total: a.length,
       by,
       matrix,
@@ -59,7 +86,7 @@ const Lab = {
 
   toCSV() {
     const cols = ['id', 'date', 'mode', 'backend', 'model', 'persona', 'turns', 'verdict', 'confidence', 'decisive',
-                  'typingScore', 'avgLatencyMs', 'avgRhythmCV', 'totalDeletions', 'erasedDrafts', 'pastes'];
+                  'typingScore', 'avgLatencyMs', 'avgRhythmCV', 'totalDeletions', 'erasedDrafts', 'pastes', 'guessedPurpose'];
     const esc = v => {
       const s = v == null ? '' : String(v);
       return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -75,7 +102,8 @@ const Lab = {
         cv == null ? '' : cv.toFixed(3),
         sig.reduce((a, s) => a + s.backspaces, 0),
         sig.reduce((a, s) => a + s.abandoned.length, 0),
-        sig.reduce((a, s) => a + s.pastes, 0)
+        sig.reduce((a, s) => a + s.pastes, 0),
+        x.guessed || ''
       ].map(esc).join(',');
     });
     return [cols.join(','), ...rows].join('\n');
