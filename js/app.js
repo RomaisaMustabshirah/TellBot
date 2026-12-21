@@ -4,9 +4,9 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const MODE_LABEL = {
-    human: 'Subject: human',
-    naive: 'Subject: impostor (naive)',
-    disguised: 'Subject: impostor (disguised)'
+    human: 'You are being questioned',
+    naive: 'Naive impostor under questioning',
+    disguised: 'Disguised impostor under questioning'
   };
 
   const state = {
@@ -84,7 +84,7 @@
     for (let i = 1; i < tail.length; i++) {
       const iki = tail[i].t - tail[i - 1].t;
       const bar = document.createElement('span');
-      bar.style.height = Math.max(2, Math.min(iki, 1000) / 1000 * 48) + 'px';
+      bar.style.height = Math.max(3, Math.sqrt(Math.min(iki, 1500) / 1500) * 56) + 'px';
       if (tail[i].del > 0 && tail[i].add === 0) bar.className = 'del';
       strip.appendChild(bar);
     }
@@ -350,8 +350,8 @@
 
     const m = st.matrix;
     $('#lab-matrix tbody').innerHTML =
-      `<tr><th>Actually human</th><td class="hit">${m.hh}</td><td>${m.hm}</td></tr>` +
-      `<tr><th>Actually AI</th><td>${m.mh}</td><td class="hit">${m.mm}</td></tr>`;
+      `<tr><th>Actually human</th><td class="hit">${m.hh}</td><td class="miss">${m.hm}</td></tr>` +
+      `<tr><th>Actually AI</th><td class="miss">${m.mh}</td><td class="hit">${m.mm}</td></tr>`;
 
     $('#lab-accuracy').textContent = st.total
       ? `Judge accuracy: ${pct(st.accuracy)} over ${st.total} sessions. Typing-only judge: ${pct(st.typingAccuracy)}.`
@@ -364,7 +364,16 @@
       const tr = document.createElement('tr');
       tr.className = 'session-row';
       [new Date(x.date).toLocaleString(), names[x.mode] || x.mode, x.verdict, x.confidence + '%', x.typingScore, x.decisive]
-        .forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+        .forEach((v, i) => {
+          const td = document.createElement('td');
+          if (i === 2) {
+            const p = document.createElement('span');
+            p.className = 'pill ' + v;
+            p.textContent = v;
+            td.appendChild(p);
+          } else td.textContent = v;
+          tr.appendChild(td);
+        });
       tr.addEventListener('click', () => showTranscript(x));
       tb.appendChild(tr);
     }
@@ -439,6 +448,8 @@
   $('#btn-again').addEventListener('click', () => show('intro'));
 
   $('#input').addEventListener('input', e => {
+    e.target.style.height = 'auto';
+    e.target.style.height = Math.min(e.target.scrollHeight, 140) + 'px';
     if (!state.awaitingHuman) return;
     state.rec.input(performance.now(), e.target.value, e.inputType || '');
   });

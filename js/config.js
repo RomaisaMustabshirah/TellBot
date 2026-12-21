@@ -7,7 +7,7 @@ const Settings = (() => {
     proxyUrl: '',
     baseUrl: 'https://api.groq.com/openai/v1',        // any OpenAI-compatible endpoint
     apiKey: '',
-    model: 'llama-3.3-70b-versatile',                 // check your provider's current model names
+    model: 'openai/gpt-oss-120b',                     // Groq free tier; check your provider's current model names
     turns: 8,
     speed: 1,
     showTelemetry: true

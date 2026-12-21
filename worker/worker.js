@@ -3,7 +3,7 @@
 //
 // Variables (Worker > Settings > Variables and Secrets):
 //   BASE_URL         e.g. https://api.groq.com/openai/v1
-//   MODEL            the model name your provider uses
+//   MODEL            e.g. openai/gpt-oss-120b (check your provider's current model names)
 //   ALLOWED_ORIGINS  comma-separated, e.g. https://romaisamustabshirah.github.io,http://127.0.0.1:5500
 //   API_KEY          (secret) your provider's API key
 
@@ -52,7 +52,7 @@ export default {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${env.API_KEY}`
       },
-      body: JSON.stringify({ model: env.MODEL, messages, temperature, max_tokens: 400 })
+      body: JSON.stringify({ model: env.MODEL, messages, temperature, max_tokens: 1000 })
     });
 
     const text = await upstream.text();

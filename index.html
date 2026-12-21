@@ -5,12 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TellBot</title>
   <meta name="description" content="A chatbot with one purpose: to decide whether you're human.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <header class="topbar">
-    <span class="logo">TELL<i>.</i></span>
+    <span class="logo">
+      <svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="#fff" stroke="#e8e2d8"/>
+        <circle cx="12" cy="12" r="6" fill="#b4553d"/>
+        <circle cx="12" cy="12" r="2.6" fill="#1f1d1a"/>
+      </svg>
+      TellBot
+    </span>
     <nav>
       <button data-go="intro" class="on">Interrogation</button>
       <button data-go="lab">Lab</button>
@@ -22,27 +32,37 @@
 
     <!-- INTRO -->
     <section id="screen-intro" class="screen active">
-      <h1>TELL</h1>
-      <p class="lead">A machine with one purpose: to decide whether you are human.</p>
-      <p class="small muted">It reads what you write, and how you write it: your pauses, your deletions, the rhythm of your hands.</p>
+      <div class="intro-grid">
+        <div>
+          <h1>Are you <em>human?</em></h1>
+          <p class="lead">TELL is a chatbot with one purpose: to find out. It reads what you write, and how you write it: your pauses, your second thoughts, the rhythm of your hands.</p>
 
-      <div class="modes">
-        <label class="mode">
-          <input type="radio" name="mode" value="human" checked>
-          <span><b>I am the subject</b><em>You will be interrogated.</em></span>
-        </label>
-        <label class="mode">
-          <input type="radio" name="mode" value="naive">
-          <span><b>Impostor · naive</b><em>An AI pretends to be human. It types like a machine.</em></span>
-        </label>
-        <label class="mode">
-          <input type="radio" name="mode" value="disguised">
-          <span><b>Impostor · disguised</b><em>An AI pretends to be human and fakes hesitation, typos and second thoughts.</em></span>
-        </label>
+          <div class="modes">
+            <label class="mode">
+              <input type="radio" name="mode" value="human" checked>
+              <span><b>I'll be questioned</b><em>You answer TELL's questions yourself.</em></span>
+            </label>
+            <label class="mode">
+              <input type="radio" name="mode" value="naive">
+              <span><b>Send in a naive impostor</b><em>An AI pretends to be human, but types like a machine.</em></span>
+            </label>
+            <label class="mode">
+              <input type="radio" name="mode" value="disguised">
+              <span><b>Send in a disguised impostor</b><em>An AI pretends to be human and fakes hesitation, typos and second thoughts.</em></span>
+            </label>
+          </div>
+
+          <button id="btn-start" class="primary">Begin the interrogation</button>
+          <p id="backend-note" class="small muted"></p>
+        </div>
+
+        <div class="preview" aria-hidden="true">
+          <div class="msg bot">Think of a smell from your childhood. Describe it.</div>
+          <div class="msg user">rain on hot ground. my grandmothers house<span class="chip">4.8 s to first key · 9 del · 1 erased draft</span></div>
+          <span class="note">you typed "i dont rea" and erased it</span>
+          <div class="msg bot">You started to say something else. What was it?</div>
+        </div>
       </div>
-
-      <button id="btn-start" class="primary">Enter the room</button>
-      <p id="backend-note" class="small muted"></p>
     </section>
 
     <!-- CHAT -->
@@ -55,21 +75,26 @@
           </div>
           <div id="messages" class="messages"></div>
           <form id="composer" class="composer">
-            <textarea id="input" rows="2" placeholder="Type your answer…" autocomplete="off" spellcheck="false"></textarea>
+            <textarea id="input" rows="1" placeholder="Type your answer…" autocomplete="off" spellcheck="false"></textarea>
             <button type="submit" id="btn-send">Send</button>
           </form>
         </div>
 
         <aside id="telemetry" class="telemetry">
-          <h3>Telemetry</h3>
+          <h3>What TELL sees</h3>
+          <p class="sub">Measured from the keyboard, live.</p>
           <dl>
-            <dt>Silence</dt><dd id="t-idle">0.0 s</dd>
-            <dt>Input events</dt><dd id="t-keys">0</dd>
-            <dt>Deletions</dt><dd id="t-del">0</dd>
-            <dt>Rhythm variability</dt><dd id="t-cv">—</dd>
+            <div><dt>Silence</dt><dd id="t-idle">0.0 s</dd></div>
+            <div><dt>Keystrokes</dt><dd id="t-keys">0</dd></div>
+            <div><dt>Deletions</dt><dd id="t-del">0</dd></div>
+            <div><dt>Rhythm</dt><dd id="t-cv">—</dd></div>
           </dl>
+          <div class="rhythm-label">Gaps between keys</div>
           <div class="rhythm" id="t-rhythm"></div>
-          <p class="small muted">The judge sees all of this.</p>
+          <div class="legend">
+            <span><i style="background:#1f1d1a"></i>typing</span>
+            <span><i style="background:#b4553d"></i>deleting</span>
+          </div>
         </aside>
       </div>
     </section>
@@ -77,12 +102,12 @@
     <!-- VERDICT -->
     <section id="screen-verdict" class="screen">
       <div class="verdict">
-        <div class="label">Verdict</div>
+        <div class="label">TELL's verdict</div>
         <div id="v-word" class="word">—</div>
         <div class="label" id="v-conf-label">Confidence</div>
         <div class="conf-bar"><div id="v-conf-bar"></div></div>
 
-        <div class="label">Reasoning</div>
+        <div class="label">Why</div>
         <ul id="v-reasons" class="reasons"></ul>
 
         <div id="v-facts" class="facts"></div>
@@ -103,44 +128,59 @@
 
     <!-- LAB -->
     <section id="screen-lab" class="screen lab">
-      <h1 class="lab-title">LAB</h1>
-      <p class="small muted">Every session run in this browser. Here the judge is the one being tested. Data stays on this device.</p>
-
-      <h2>Pass rates</h2>
-      <table id="lab-modes">
-        <thead><tr><th>Subject</th><th>Sessions</th><th>Judged human</th><th>Avg. confidence</th><th>Avg. typing score</th></tr></thead>
-        <tbody></tbody>
-      </table>
-
-      <h2>Confusion matrix</h2>
-      <table class="matrix" id="lab-matrix">
-        <thead><tr><th></th><th>Judged human</th><th>Judged machine</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <p id="lab-accuracy" class="small"></p>
-
-      <h2>Run impostors in bulk</h2>
-      <div class="batch">
-        <select id="batch-mode">
-          <option value="naive">Impostor · naive</option>
-          <option value="disguised">Impostor · disguised</option>
-        </select>
-        <input id="batch-n" type="number" min="1" max="100" value="10">
-        <button id="btn-batch" class="ghost">Run</button>
-        <span id="batch-status" class="small muted"></span>
+      <div class="lab-head">
+        <h1>The <em>Lab</em></h1>
+        <p class="lead">Here the judge is the one being tested. Every session run in this browser is recorded, and stays on this device.</p>
       </div>
 
-      <h2>Sessions</h2>
-      <table id="lab-sessions">
-        <thead><tr><th>Date</th><th>Subject</th><th>Verdict</th><th>Conf.</th><th>Typing</th><th>Decided by</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <pre id="lab-transcript" class="transcript" hidden></pre>
+      <div class="lab-grid">
+        <div class="card wide">
+          <h2>Who fooled the judge?</h2>
+          <p class="sub">How often each kind of subject was judged human.</p>
+          <table id="lab-modes">
+            <thead><tr><th>Subject</th><th>Sessions</th><th>Judged human</th><th>Avg. confidence</th><th>Avg. typing score</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
 
-      <div class="actions">
-        <button id="btn-export-csv" class="ghost">Export CSV</button>
-        <button id="btn-export-json" class="ghost">Export JSON</button>
-        <button id="btn-clear" class="ghost">Clear all data</button>
+        <div class="card">
+          <h2>Confusion matrix</h2>
+          <p class="sub">Green is a correct call, red is the judge fooled.</p>
+          <table class="matrix" id="lab-matrix">
+            <thead><tr><th></th><th>Judged human</th><th>Judged machine</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p id="lab-accuracy"></p>
+        </div>
+
+        <div class="card">
+          <h2>Run impostors in bulk</h2>
+          <p class="sub">Runs at full speed in the background. Each run uses AI requests.</p>
+          <div class="batch">
+            <select id="batch-mode">
+              <option value="naive">Naive impostor</option>
+              <option value="disguised">Disguised impostor</option>
+            </select>
+            <input id="batch-n" type="number" min="1" max="100" value="10">
+            <button id="btn-batch" class="ghost">Run</button>
+          </div>
+          <p id="batch-status" class="small muted"></p>
+        </div>
+
+        <div class="card wide">
+          <h2>Sessions</h2>
+          <p class="sub">Click a row to read its transcript.</p>
+          <table id="lab-sessions">
+            <thead><tr><th>Date</th><th>Subject</th><th>Verdict</th><th>Conf.</th><th>Typing</th><th>Decided by</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <pre id="lab-transcript" class="transcript" hidden></pre>
+          <div class="actions">
+            <button id="btn-export-csv" class="ghost">Export CSV</button>
+            <button id="btn-export-json" class="ghost">Export JSON</button>
+            <button id="btn-clear" class="ghost">Clear all data</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -200,7 +240,7 @@
       </label>
 
       <label class="field check">
-        <input id="s-telemetry" type="checkbox"> <span>Show telemetry panel during the interrogation</span>
+        <input id="s-telemetry" type="checkbox"> <span>Show what TELL sees during the interrogation</span>
       </label>
 
       <div class="actions">

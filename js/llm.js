@@ -19,7 +19,7 @@ const LLM = {
       url = s.baseUrl.replace(/\/$/, '') + '/chat/completions';
       headers.Authorization = 'Bearer ' + s.apiKey;
       body.model = s.model;
-      body.max_tokens = 400;
+      body.max_tokens = 1000;
     } else {
       throw new Error('Demo mode has no AI connection.');
     }

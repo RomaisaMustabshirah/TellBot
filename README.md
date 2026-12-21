@@ -45,6 +45,8 @@ Open `index.html` in a browser, or use VS Code's **Live Server** extension. Demo
 ### 2. Direct API key (local testing only)
 **Settings → AI connection → Direct API key.** Enter an OpenAI-compatible base URL, your key and a model name.
 
+The defaults are set up for Groq's free tier: base URL `https://api.groq.com/openai/v1` and model `openai/gpt-oss-120b`. Get a free key at console.groq.com/keys.
+
 Examples of OpenAI-compatible base URLs:
 - Groq: `https://api.groq.com/openai/v1`
 - Google Gemini: `https://generativelanguage.googleapis.com/v1beta/openai`
