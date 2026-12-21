@@ -6,7 +6,7 @@ A chatbot with one purpose: to decide whether you're human. It reads what you sa
 
 A reverse Turing test. In Turing's original test a human judged a machine. Here a machine judges you.
 
-**TELL** is openly a bot. It introduces itself as one, never pretends to be human, and tells you plainly that its job is to decide whether *you* are. It talks like a curious, slightly wry conversation partner: it greets you, makes small talk, reacts to what you say and follows up. All the while it watches more than your words: your pauses, your backspaces, the rhythm of your typing, and the things you typed and then erased.
+**TELL talks like a human but never pretends to be one.** It chats the way a warm, quick-witted person texts: casual, playful, reacting to what you say, with opinions of its own. But it says upfront that it's a bot whose job is to decide whether *you* are human, and it never invents human experiences like meals, family or a body. It greets you, makes small talk, and follows up on what you tell it. All the while it watches more than your words: your pauses, your backspaces, the rhythm of your typing, and the things you typed and then erased.
 
 In **Impostor** mode, a second AI is told to pass as human. TELL never knows which mode it is in. So the piece sets up a contrast: one AI is honest about being a machine, the other lies about it, and the honest one has to catch the liar. Every session feeds a local **Lab** that tracks how often TELL is fooled, which turns the piece into an experiment on the judge itself.
 
