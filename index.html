@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TellBot</title>
+  <meta name="description" content="A chatbot with one purpose: to decide whether you're human.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <span class="logo">TELL<i>.</i></span>
+    <nav>
+      <button data-go="intro" class="on">Interrogation</button>
+      <button data-go="lab">Lab</button>
+      <button id="btn-settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- INTRO -->
+    <section id="screen-intro" class="screen active">
+      <h1>TELL</h1>
+      <p class="lead">A machine with one purpose: to decide whether you are human.</p>
+      <p class="small muted">It reads what you write, and how you write it: your pauses, your deletions, the rhythm of your hands.</p>
+
+      <div class="modes">
+        <label class="mode">
+          <input type="radio" name="mode" value="human" checked>
+          <span><b>I am the subject</b><em>You will be interrogated.</em></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="naive">
+          <span><b>Impostor · naive</b><em>An AI pretends to be human. It types like a machine.</em></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="disguised">
+          <span><b>Impostor · disguised</b><em>An AI pretends to be human and fakes hesitation, typos and second thoughts.</em></span>
+        </label>
+      </div>
+
+      <button id="btn-start" class="primary">Enter the room</button>
+      <p id="backend-note" class="small muted"></p>
+    </section>
+
+    <!-- CHAT -->
+    <section id="screen-chat" class="screen">
+      <div class="chat-layout">
+        <div class="chat">
+          <div class="chat-head">
+            <span id="chat-mode"></span>
+            <span id="chat-turn"></span>
+          </div>
+          <div id="messages" class="messages"></div>
+          <form id="composer" class="composer">
+            <textarea id="input" rows="2" placeholder="Type your answer…" autocomplete="off" spellcheck="false"></textarea>
+            <button type="submit" id="btn-send">Send</button>
+          </form>
+        </div>
+
+        <aside id="telemetry" class="telemetry">
+          <h3>Telemetry</h3>
+          <dl>
+            <dt>Silence</dt><dd id="t-idle">0.0 s</dd>
+            <dt>Input events</dt><dd id="t-keys">0</dd>
+            <dt>Deletions</dt><dd id="t-del">0</dd>
+            <dt>Rhythm variability</dt><dd id="t-cv">—</dd>
+          </dl>
+          <div class="rhythm" id="t-rhythm"></div>
+          <p class="small muted">The judge sees all of this.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VERDICT -->
+    <section id="screen-verdict" class="screen">
+      <div class="verdict">
+        <div class="label">Verdict</div>
+        <div id="v-word" class="word">—</div>
+        <div class="label" id="v-conf-label">Confidence</div>
+        <div class="conf-bar"><div id="v-conf-bar"></div></div>
+
+        <div class="label">Reasoning</div>
+        <ul id="v-reasons" class="reasons"></ul>
+
+        <div id="v-facts" class="facts"></div>
+
+        <div id="epilogue" class="epilogue">
+          <p>Everything I measured can be performed. Tell me one thing about you that can't be faked.</p>
+          <textarea id="epi-input" placeholder="This answer is not saved anywhere."></textarea>
+          <div class="actions"><button id="epi-send" class="ghost">Answer</button></div>
+          <p id="epi-reply" class="reply"></p>
+        </div>
+
+        <div class="actions">
+          <button id="btn-again" class="primary">New interrogation</button>
+          <button data-go="lab" class="ghost">Open the Lab</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAB -->
+    <section id="screen-lab" class="screen lab">
+      <h1 class="lab-title">LAB</h1>
+      <p class="small muted">Every session run in this browser. Here the judge is the one being tested. Data stays on this device.</p>
+
+      <h2>Pass rates</h2>
+      <table id="lab-modes">
+        <thead><tr><th>Subject</th><th>Sessions</th><th>Judged human</th><th>Avg. confidence</th><th>Avg. typing score</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Confusion matrix</h2>
+      <table class="matrix" id="lab-matrix">
+        <thead><tr><th></th><th>Judged human</th><th>Judged machine</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="lab-accuracy" class="small"></p>
+
+      <h2>Run impostors in bulk</h2>
+      <div class="batch">
+        <select id="batch-mode">
+          <option value="naive">Impostor · naive</option>
+          <option value="disguised">Impostor · disguised</option>
+        </select>
+        <input id="batch-n" type="number" min="1" max="100" value="10">
+        <button id="btn-batch" class="ghost">Run</button>
+        <span id="batch-status" class="small muted"></span>
+      </div>
+
+      <h2>Sessions</h2>
+      <table id="lab-sessions">
+        <thead><tr><th>Date</th><th>Subject</th><th>Verdict</th><th>Conf.</th><th>Typing</th><th>Decided by</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <pre id="lab-transcript" class="transcript" hidden></pre>
+
+      <div class="actions">
+        <button id="btn-export-csv" class="ghost">Export CSV</button>
+        <button id="btn-export-json" class="ghost">Export JSON</button>
+        <button id="btn-clear" class="ghost">Clear all data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SETTINGS -->
+  <dialog id="settings">
+    <form method="dialog" id="settings-form">
+      <h2>Settings</h2>
+
+      <label class="field">
+        <span>AI connection</span>
+        <select id="s-backend">
+          <option value="demo">Demo (no AI, scripted questions)</option>
+          <option value="proxy">Proxy (Cloudflare Worker, safe for public use)</option>
+          <option value="direct">Direct API key (local testing only)</option>
+        </select>
+      </label>
+
+      <div class="backend-fields" data-backend="proxy">
+        <label class="field">
+          <span>Proxy URL</span>
+          <input id="s-proxy" type="url" placeholder="https://tell-proxy.yourname.workers.dev">
+          <small>The Worker holds the API key and chooses the model.</small>
+        </label>
+      </div>
+
+      <div class="backend-fields" data-backend="direct">
+        <label class="field">
+          <span>API base URL (OpenAI-compatible)</span>
+          <input id="s-base" type="url">
+        </label>
+        <label class="field">
+          <span>API key</span>
+          <input id="s-key" type="password" autocomplete="off">
+          <small>Stored only in this browser. Never use this mode on the public site.</small>
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <input id="s-model" type="text">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Questions per interrogation</span>
+        <input id="s-turns" type="number" min="3" max="20">
+      </label>
+
+      <label class="field">
+        <span>Impostor typing speed</span>
+        <select id="s-speed">
+          <option value="1">Real time</option>
+          <option value="2">2× faster</option>
+          <option value="4">4× faster</option>
+        </select>
+        <small>Only changes playback. The judge always measures the real simulated timing.</small>
+      </label>
+
+      <label class="field check">
+        <input id="s-telemetry" type="checkbox"> <span>Show telemetry panel during the interrogation</span>
+      </label>
+
+      <div class="actions">
+        <button id="s-save" class="primary" value="save">Save</button>
+        <button class="ghost" value="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/llm.js"></script>
+  <script src="js/signals.js"></script>
+  <script src="js/interrogator.js"></script>
+  <script src="js/impostor.js"></script>
+  <script src="js/lab.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
