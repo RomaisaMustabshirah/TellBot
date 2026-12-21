@@ -4,25 +4,42 @@ A chatbot with one purpose: to decide whether you're human. It reads what you sa
 
 ## The idea
 
-A reverse Turing test. Instead of a human judging a machine, a machine interrogates you, and it watches more than your words: your pauses, your backspaces, the rhythm of your typing. At the end it delivers a verdict: human or machine.
+A reverse Turing test. In Turing's original test a human judged a machine. Here a machine judges you.
 
-In **Impostor** mode, a second AI is instructed to pass as human. The interrogator never knows which mode it is in. Every session feeds a local **Lab** that tracks how often the judge is fooled, which turns the piece into an experiment on the judge itself.
+**TELL** is openly a bot. It introduces itself as one, never pretends to be human, and tells you plainly that its job is to decide whether *you* are. It talks like a curious, slightly wry conversation partner: it greets you, makes small talk, reacts to what you say and follows up. All the while it watches more than your words: your pauses, your backspaces, the rhythm of your typing, and the things you typed and then erased.
+
+In **Impostor** mode, a second AI is told to pass as human. TELL never knows which mode it is in. So the piece sets up a contrast: one AI is honest about being a machine, the other lies about it, and the honest one has to catch the liar. Every session feeds a local **Lab** that tracks how often TELL is fooled, which turns the piece into an experiment on the judge itself.
 
 ## Modes
 
 | Mode | Who answers | How it types |
 |---|---|---|
-| **I am the subject** | You | However your hands actually type |
-| **Impostor · naive** | An AI told to pretend to be human | Perfectly even, no corrections, instant start |
-| **Impostor · disguised** | An AI playing a specific persona | Simulated hesitation, typos and fixes, thinking pauses, drafts it starts and then erases |
+| **I'll be questioned** | You | However your hands actually type |
+| **Naive impostor** | An AI told to pretend to be human | Perfectly even, no corrections, instant start |
+| **Disguised impostor** | An AI playing a specific human persona | Simulated hesitation, typos and fixes, thinking pauses, drafts it starts and then erases |
 
-Both humans and impostors are measured by the same recorder, so the judge sees the same kind of telemetry for both:
+## How a conversation works
+
+- **Greeting and small talk first.** TELL introduces itself as a bot and asks your name before going deeper.
+- **Real responses.** It reacts to what you said (agreeing, teasing, following up) before moving on, with one question at most per message.
+- **Varied topics.** Each turn TELL is given a different direction: surroundings, opinions, would-you-rathers, quick puzzles, how your body feels right now, routines, jokes, odd questions, follow-ups on earlier details, and more. Recent directions aren't repeated, and memory questions are rare.
+- **The verdict when you want it.**
+  - After **10 exchanges**, TELL asks whether you want its verdict or want to keep talking, and asks again every 8 exchanges after that.
+  - You can ask for it **at any time**, by typing it ("give me the verdict") or with the **Give me the verdict** button.
+  - There is a hard stop at **30 exchanges**, mainly for impostor runs.
+  - All three numbers can be changed in Settings.
+- **The verdict** gives human or machine, a confidence level, the reasons behind it citing specific answers and typing moments, and a summary of your telemetry.
+- **The epilogue.** After a human session, TELL asks for one thing about you that can't be faked. The answer is not saved anywhere.
+
+## What TELL measures
+
+Humans and impostors are measured by exactly the same recorder:
 
 - time before the first key
-- total time to compose
+- total time to compose an answer
 - number of deletions
 - rhythm variability (how uneven the gaps between keys are)
-- long pauses
+- pauses longer than 2 seconds
 - pasted text
 - text that was typed and then erased
 
@@ -30,40 +47,52 @@ Both humans and impostors are measured by the same recorder, so the judge sees t
 
 - Pass rate for each subject type (how often each was judged human)
 - Confusion matrix (actual human or AI vs judged human or machine)
-- Accuracy of the AI judge compared with a **typing-only judge** that uses no AI at all
+- TELL's accuracy compared with a **typing-only judge** that uses no AI at all
 - Bulk runs of impostor sessions for the experiment
-- Full transcript of every session
+- The full transcript of every session
 - CSV and JSON export for analysis
 
-All sessions are stored only in the browser's localStorage. Nothing is sent to any server except the chat messages themselves, which go to the AI provider.
+All sessions are stored only in the browser's localStorage. Nothing is sent anywhere except the chat messages themselves, which go to the AI provider.
 
 ## Running it
 
 ### 1. Demo mode (no AI, works immediately)
-Open `index.html` in a browser, or use VS Code's **Live Server** extension. Demo mode uses scripted questions and scripted impostor answers, and gives a typing-only verdict. It's good for testing the interface and the telemetry.
+Open `index.html` in a browser, or use VS Code's **Live Server** extension. Demo mode uses scripted lines and scripted impostor answers, and gives a typing-only verdict. It's useful for testing the interface and the telemetry, but TELL can't really respond to your answers in this mode.
 
 ### 2. Direct API key (local testing only)
 **Settings → AI connection → Direct API key.** Enter an OpenAI-compatible base URL, your key and a model name.
 
-The defaults are set up for Groq's free tier: base URL `https://api.groq.com/openai/v1` and model `openai/gpt-oss-120b`. Get a free key at console.groq.com/keys.
+The defaults are set up for **Groq's free tier**:
+- Base URL: `https://api.groq.com/openai/v1`
+- Model: `openai/gpt-oss-120b`
+- Get a free key at console.groq.com/keys
 
-Examples of OpenAI-compatible base URLs:
-- Groq: `https://api.groq.com/openai/v1`
+Other OpenAI-compatible providers also work:
 - Google Gemini: `https://generativelanguage.googleapis.com/v1beta/openai`
 - OpenAI: `https://api.openai.com/v1`
 
-Check your provider's documentation for current model names. The key is saved only in your own browser. **Never use this mode on the public site.**
+Check your provider's documentation for current model names. The key is saved only in your own browser. **Never use this mode on the public site, and never commit a key to the repository.**
 
 ### 3. Proxy (for the public GitHub Pages site)
 The API key lives in a Cloudflare Worker, never in the page code.
 
-1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Worker**, and paste in `worker/worker.js`.
+1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Worker** and paste in `worker/worker.js`.
 2. Under **Settings → Variables and Secrets**, add:
    - `BASE_URL`: your provider's OpenAI-compatible URL
    - `MODEL`: the model name
    - `ALLOWED_ORIGINS`: `https://romaisamustabshirah.github.io,http://127.0.0.1:5500`
    - `API_KEY`: your key (as a **Secret**)
 3. Deploy, then copy the Worker URL into **Settings → AI connection → Proxy**.
+
+## Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| AI connection | Demo | Demo, Proxy or Direct API key |
+| Offer the verdict after | 10 exchanges | When TELL first asks if you want its verdict |
+| Maximum exchanges | 30 | Hard stop for a session |
+| Impostor typing speed | Real time | Playback speed only. TELL always measures the real simulated timing. |
+| Show what TELL sees | On | The live telemetry panel beside the chat |
 
 ## Publishing on GitHub Pages
 Repository **Settings → Pages → Deploy from a branch → `main` / root**. The site will be at `https://romaisamustabshirah.github.io/TellBot/`.
@@ -76,10 +105,10 @@ css/style.css       visual style
 js/config.js        settings and shared helpers
 js/llm.js           connection to the AI (proxy or direct)
 js/signals.js       keystroke recorder, telemetry, typing-only judge
-js/interrogator.js  TELL: questions and verdicts
-js/impostor.js      the impostor AI and the typing simulator
+js/interrogator.js  TELL: personality, conversation directions, verdicts
+js/impostor.js      the impostor AI, its personas and the typing simulator
 js/lab.js           session storage, statistics, export
-js/app.js           screens and session flow
+js/app.js           screens and conversation flow
 worker/worker.js    Cloudflare Worker proxy that keeps the API key secret
 ```
 
