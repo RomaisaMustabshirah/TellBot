@@ -4,9 +4,9 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const MODE_LABEL = {
-    human: 'You are being questioned',
-    naive: 'Naive impostor under questioning',
-    disguised: 'Disguised impostor under questioning'
+    human: "You're chatting with TellBot",
+    naive: 'Naive impostor chatting with TellBot',
+    disguised: 'Disguised impostor chatting with TellBot'
   };
 
   const state = {
@@ -96,7 +96,7 @@
   function renderBackendNote() {
     const s = Settings.load();
     const note = {
-      demo: 'Demo mode: scripted questions, and the verdict uses typing only. Connect an AI in Settings for the real interrogator.',
+      demo: 'Demo mode: scripted questions, and the verdict uses typing only. Connect an AI in Settings for the real TellBot.',
       proxy: 'Connected through the proxy.',
       direct: `Connected directly to ${s.model}. Local testing only.`
     }[s.backend];
@@ -144,8 +144,8 @@
       renderTelemetry(state.rec, 0);
       show('chat');
       addMsg('system', mode === 'human'
-        ? 'Session started. Answer however you like.'
-        : `Session started. The subject is an AI playing ${state.persona.name}, ${state.persona.desc}. The judge does not know.`);
+        ? 'Conversation started.'
+        : `Conversation started. The other side is an AI playing ${state.persona.name}, ${state.persona.desc}. TellBot does not know.`);
     }
 
     return nextQuestion();
@@ -413,7 +413,7 @@
   function showTranscript(x) {
     const lines = [`${x.mode.toUpperCase()}${x.persona ? ' (as ' + x.persona + ')' : ''}  |  verdict: ${x.verdict} ${x.confidence}%  |  typing score ${x.typingScore}`, ''];
     for (const t of x.transcript) {
-      if (t.who === 'judge') lines.push('TELL: ' + t.text);
+      if (t.who === 'judge') lines.push('TELLBOT: ' + t.text);
       else lines.push('SUBJECT: ' + t.text, '   ' + Signals.chip(t.signals), '');
     }
     if (x.reasons.length) lines.push('', 'REASONS:', ...x.reasons.map(r => ' - ' + r));
@@ -463,7 +463,7 @@
   // ---------- Events ----------
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     if (state.running && !state.batch && b.dataset.go !== 'chat') {
-      if (!confirm('Leave the current interrogation? It will not be saved.')) return;
+      if (!confirm('Leave the current conversation? It will not be saved.')) return;
       state.running = false;
       state.awaitingHuman = false;
       state.sid++;
@@ -491,7 +491,7 @@
       addMsg('bot', line);
       finish();
     } else {
-      toast('TELL will give its verdict after this answer.');
+      toast('TellBot will give its verdict after this answer.');
     }
   });
 
