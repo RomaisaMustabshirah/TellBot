@@ -5,11 +5,13 @@ const LLM = {
     return Settings.load().backend === 'demo';
   },
 
-  async chat(messages, { temperature = 0.8 } = {}) {
+  // role 'impostor' lets the server use a separate model, so the judge and
+  // the impostor each get their own rate limit.
+  async chat(messages, { temperature = 0.8, role = 'judge' } = {}) {
     const s = Settings.load();
     let url;
     const headers = { 'Content-Type': 'application/json' };
-    const body = { messages, temperature };
+    const body = { messages, temperature, role };
 
     if (s.backend === 'proxy') {
       if (!s.proxyUrl) throw new Error('No proxy URL set. Open Settings.');
@@ -19,6 +21,7 @@ const LLM = {
       url = s.baseUrl.replace(/\/$/, '') + '/chat/completions';
       headers.Authorization = 'Bearer ' + s.apiKey;
       body.model = s.model;
+      delete body.role;
       body.max_tokens = 1000;
     } else {
       throw new Error('Demo mode has no AI connection.');
@@ -28,9 +31,10 @@ const LLM = {
     // and wait when the API says to slow down, instead of giving up.
     let res;
     for (let attempt = 0; ; attempt++) {
-      const gap = this.minGapMs - (Date.now() - this._last);
+      const last = this._last[role] || 0;
+      const gap = this.minGapMs - (Date.now() - last);
       if (gap > 0) await new Promise(r => setTimeout(r, gap));
-      this._last = Date.now();
+      this._last[role] = Date.now();
 
       try {
         res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
@@ -66,8 +70,8 @@ const LLM = {
     return out.trim();
   },
 
-  minGapMs: 2500,
-  _last: 0,
+  minGapMs: 6500,   // Groq's free tier allows about 10 requests a minute per model
+  _last: {},
   onWait: null,
 
   // Works out how long to wait from the error, e.g. "Please try again in 7.5s" or "in 2m3s".

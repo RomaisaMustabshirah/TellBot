@@ -6,6 +6,7 @@
 //   MODEL            openai/gpt-oss-120b
 //   ALLOWED_ORIGINS  https://romaisamustabshirah.github.io,http://127.0.0.1:5500
 //   API_KEY          your Groq key
+//   IMPOSTOR_MODEL   optional, model for the impostor (default llama-3.1-8b-instant)
 
 function corsHeaders(request) {
   const origin = request.headers.get('origin') || '';
@@ -63,12 +64,13 @@ export async function POST(request) {
     content: String(m.content || '').slice(0, 6000)
   }));
   const temperature = Math.max(0, Math.min(1.5, Number(body.temperature) || 0.8));
+  const model = body.role === 'impostor' ? (process.env.IMPOSTOR_MODEL || 'llama-3.1-8b-instant') : MODEL;
 
   try {
     const upstream = await fetch(BASE_URL.replace(/\/$/, '') + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },
-      body: JSON.stringify({ model: MODEL, messages, temperature, max_tokens: 1000 })
+      body: JSON.stringify({ model, messages, temperature, max_tokens: 1000 })
     });
     const text = await upstream.text();
     const out = { ...headers, 'Content-Type': 'application/json' };

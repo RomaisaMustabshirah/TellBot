@@ -6,6 +6,7 @@
 //   MODEL            e.g. openai/gpt-oss-120b (check your provider's current model names)
 //   ALLOWED_ORIGINS  comma-separated, e.g. https://romaisamustabshirah.github.io,http://127.0.0.1:5500
 //   API_KEY          (secret) your provider's API key
+//   IMPOSTOR_MODEL   optional, model for the impostor (default llama-3.1-8b-instant)
 
 export default {
   async fetch(request, env) {
@@ -46,6 +47,7 @@ export default {
       content: String(m.content || '').slice(0, 6000)
     }));
     const temperature = Math.max(0, Math.min(1.5, Number(body.temperature) || 0.8));
+    const model = body.role === 'impostor' ? (env.IMPOSTOR_MODEL || 'llama-3.1-8b-instant') : env.MODEL;
 
     // If anything goes wrong talking to the API, still answer with the CORS
     // headers, otherwise the browser only shows "Failed to fetch".
@@ -56,7 +58,7 @@ export default {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${env.API_KEY}`
         },
-        body: JSON.stringify({ model: env.MODEL, messages, temperature, max_tokens: 1000 })
+        body: JSON.stringify({ model, messages, temperature, max_tokens: 1000 })
       });
 
       const text = await upstream.text();

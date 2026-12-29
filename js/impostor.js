@@ -65,7 +65,7 @@ Use "abandoned" in about a third of replies, mostly on personal or uncomfortable
       return { reply: pick.r, abandoned: level === 'disguised' ? pick.a : null };
     }
 
-    const raw = await LLM.chat(msgs, { temperature: 1.0 });
+    const raw = await LLM.chat(msgs, { temperature: 1.0, role: 'impostor' });
     if (level === 'naive') return { reply: this._clean(raw), abandoned: null };
 
     const j = LLM.parseJSON(raw);
