@@ -3,8 +3,8 @@ const Settings = (() => {
   const KEY = 'tell.settings';
 
   const defaults = {
-    backend: 'demo',                                  // 'demo' | 'proxy' | 'direct'
-    proxyUrl: '',
+    backend: 'proxy',                                 // 'demo' | 'proxy' | 'direct'
+    proxyUrl: 'https://tellbot-proxy.romaisa-mustabshirah25.workers.dev',
     baseUrl: 'https://api.groq.com/openai/v1',        // any OpenAI-compatible endpoint
     apiKey: '',
     model: 'openai/gpt-oss-120b',                     // Groq free tier; check your provider's current model names

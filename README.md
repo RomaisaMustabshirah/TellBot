@@ -88,13 +88,13 @@ The API key lives in a Cloudflare Worker, never in the page code.
    - `MODEL`: the model name
    - `ALLOWED_ORIGINS`: `https://romaisamustabshirah.github.io,http://127.0.0.1:5500`
    - `API_KEY`: your key (as a **Secret**)
-3. Deploy, then copy the Worker URL into **Settings → AI connection → Proxy**.
+3. Deploy, then put the Worker URL in `proxyUrl` in `js/config.js`. It's already set to `https://tellbot-proxy.romaisa-mustabshirah25.workers.dev`, so visitors use the real TellBot by default.
 
 ## Settings
 
 | Setting | Default | What it does |
 |---|---|---|
-| AI connection | Demo | Demo, Proxy or Direct API key |
+| AI connection | Proxy | Demo, Proxy or Direct API key |
 | Offer the verdict after | 10 exchanges | When TellBot first asks if you want its verdict |
 | Maximum exchanges | 30 | Hard stop for a session |
 | Impostor typing speed | Real time | Playback speed only. TellBot always measures the real simulated timing. |

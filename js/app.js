@@ -97,7 +97,7 @@
     const s = Settings.load();
     const note = {
       demo: 'Demo mode: scripted questions, and the verdict uses typing only. Connect an AI in Settings for the real TellBot.',
-      proxy: 'Connected through the proxy.',
+      proxy: '',
       direct: `Connected directly to ${s.model}. Local testing only.`
     }[s.backend];
     $('#backend-note').textContent = note || '';
