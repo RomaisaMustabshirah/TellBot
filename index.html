@@ -65,6 +65,20 @@
       </div>
     </section>
 
+    <!-- CONSENT (study mode) -->
+    <section id="screen-consent" class="screen">
+      <div class="verdict consent">
+        <div class="label">Before you start</div>
+        <p class="guess-q">This is part of a research project I'm doing for my master's application.</p>
+        <p>You'll chat with a bot for a few minutes. Your messages and how you type them are recorded, but only in this browser. Nothing is saved anywhere else, except that the chat text is sent to the AI that runs the bot.</p>
+        <p>You don't need to give your real name, and you can stop whenever you want. At the end I'll explain what the project was actually about.</p>
+        <div class="actions">
+          <button id="btn-consent" class="primary">Okay, let's start</button>
+          <button data-go="intro" class="ghost">No thanks</button>
+        </div>
+      </div>
+    </section>
+
     <!-- CHAT -->
     <section id="screen-chat" class="screen">
       <div class="chat-layout">
@@ -127,6 +141,12 @@
         <ul id="v-reasons" class="reasons"></ul>
 
         <div id="v-facts" class="facts"></div>
+
+        <div id="debrief" class="epilogue" hidden>
+          <p>So, what this was.</p>
+          <p class="small">The whole time, TellBot was trying to work out whether you're human, from what you wrote and from how you typed it: how long you paused, what you deleted, how even your typing was, and anything you typed and then erased. That's why I couldn't tell you at the start. Your session is saved only in this browser. If you'd rather I didn't use it, you can delete it now.</p>
+          <div class="actions"><button id="btn-delete-session" class="ghost">Delete my session</button></div>
+        </div>
 
         <div id="epilogue" class="epilogue">
           <p>Everything I measured can be performed. Tell me one thing about you that can't be faked.</p>
@@ -267,6 +287,10 @@
           <option value="4">4× faster</option>
         </select>
         <small>Only changes playback. The judge always measures the real simulated timing.</small>
+      </label>
+
+      <label class="field check">
+        <input id="s-study" type="checkbox"> <span>Study mode: consent screen before, debrief after, telemetry hidden</span>
       </label>
 
       <label class="field check">

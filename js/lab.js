@@ -31,6 +31,16 @@ const Lab = {
     }
   },
 
+  remove(id) {
+    const a = this.all().filter(x => x.id !== id);
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(a));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  },
+
   clear() {
     try { localStorage.removeItem(this.KEY); } catch (e) { /* ignore */ }
   },
@@ -86,7 +96,7 @@ const Lab = {
 
   toCSV() {
     const cols = ['id', 'date', 'mode', 'backend', 'model', 'persona', 'turns', 'verdict', 'confidence', 'decisive',
-                  'typingScore', 'avgLatencyMs', 'avgRhythmCV', 'totalDeletions', 'erasedDrafts', 'pastes', 'guessedPurpose'];
+                  'typingScore', 'avgLatencyMs', 'avgRhythmCV', 'totalDeletions', 'erasedDrafts', 'pastes', 'guessedPurpose', 'study'];
     const esc = v => {
       const s = v == null ? '' : String(v);
       return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -103,7 +113,8 @@ const Lab = {
         sig.reduce((a, s) => a + s.backspaces, 0),
         sig.reduce((a, s) => a + s.abandoned.length, 0),
         sig.reduce((a, s) => a + s.pastes, 0),
-        x.guessed || ''
+        x.guessed || '',
+        x.study ? 'yes' : ''
       ].map(esc).join(',');
     });
     return [cols.join(','), ...rows].join('\n');

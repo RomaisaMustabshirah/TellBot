@@ -11,7 +11,8 @@ const Settings = (() => {
     offerAfter: 10,                                   // TellBot offers its verdict after this many exchanges
     maxTurns: 30,                                     // hard stop
     speed: 1,
-    showTelemetry: true
+    showTelemetry: true,
+    study: false                                      // consent + debrief for real participants
   };
 
   function load() {

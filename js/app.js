@@ -123,6 +123,7 @@
       awaitingHuman: false,
       startedAt: new Date().toISOString(),
       backend: s.backend,
+      study: !!s.study && mode === 'human',
       model: s.backend === 'demo' ? 'demo' : (s.backend === 'proxy' ? 'proxy' : s.model)
     });
 
@@ -134,7 +135,7 @@
     if (!state.batch) {
       $('#messages').innerHTML = '';
       $('#chat-mode').textContent = MODE_LABEL[mode];
-      $('#telemetry').classList.toggle('hidden', !s.showTelemetry);
+      $('#telemetry').classList.toggle('hidden', !s.showTelemetry || (s.study && mode === 'human'));
       $('#composer').classList.toggle('bot', mode !== 'human');
       $('#input').value = '';
       $('#input').readOnly = mode !== 'human';
@@ -293,6 +294,7 @@
       decisive: v.decisive || 'n/a',
       reasons: v.reasons || [],
       typingScore: typing,
+      study: state.study,
       transcript: state.transcript
     };
 
@@ -364,6 +366,9 @@
     }
 
     $('#epilogue').hidden = s.mode !== 'human';
+    $('#debrief').hidden = !s.study;
+    $('#btn-delete-session').disabled = false;
+    $('#btn-delete-session').textContent = 'Delete my session';
     $('#epi-input').value = '';
     $('#epi-reply').textContent = '';
 
@@ -497,6 +502,7 @@
     $('#s-max').value = s.maxTurns;
     $('#s-speed').value = String(s.speed);
     $('#s-telemetry').checked = !!s.showTelemetry;
+    $('#s-study').checked = !!s.study;
     toggleBackendFields();
     $('#settings').showModal();
   }
@@ -516,7 +522,8 @@
       offerAfter: clampInt($('#s-offer').value, 3, 50),
       maxTurns: clampInt($('#s-max').value, 5, 80),
       speed: Number($('#s-speed').value) || 1,
-      showTelemetry: $('#s-telemetry').checked
+      showTelemetry: $('#s-telemetry').checked,
+      study: $('#s-study').checked
     });
     toast(ok ? 'Settings saved.' : 'Could not save settings in this browser.');
     renderBackendNote();
@@ -537,7 +544,21 @@
   $('#btn-start').addEventListener('click', () => {
     if (state.running) return toast('A session is already running.');
     const mode = document.querySelector('input[name="mode"]:checked').value;
+    if (mode === 'human' && Settings.load().study) return show('consent');
     startSession(mode);
+  });
+
+  $('#btn-consent').addEventListener('click', () => {
+    if (state.running) return;
+    startSession('human');
+  });
+
+  $('#btn-delete-session').addEventListener('click', () => {
+    if (!state.lastSessionId) return;
+    Lab.remove(state.lastSessionId);
+    state.lastSessionId = null;
+    $('#btn-delete-session').disabled = true;
+    $('#btn-delete-session').textContent = 'Deleted';
   });
 
   $('#btn-again').addEventListener('click', () => show('intro'));
