@@ -17,6 +17,7 @@ export default {
       'Access-Control-Allow-Origin': originOk && origin ? origin : (allowed.length === 0 ? '*' : 'null'),
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Expose-Headers': 'Retry-After',
       'Vary': 'Origin'
     };
 
@@ -46,20 +47,26 @@ export default {
     }));
     const temperature = Math.max(0, Math.min(1.5, Number(body.temperature) || 0.8));
 
-    const upstream = await fetch(env.BASE_URL.replace(/\/$/, '') + '/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${env.API_KEY}`
-      },
-      body: JSON.stringify({ model: env.MODEL, messages, temperature, max_tokens: 1000 })
-    });
+    // If anything goes wrong talking to the API, still answer with the CORS
+    // headers, otherwise the browser only shows "Failed to fetch".
+    try {
+      const upstream = await fetch(env.BASE_URL.replace(/\/$/, '') + '/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${env.API_KEY}`
+        },
+        body: JSON.stringify({ model: env.MODEL, messages, temperature, max_tokens: 1000 })
+      });
 
-    const text = await upstream.text();
-    return new Response(text, {
-      status: upstream.status,
-      headers: { ...cors, 'Content-Type': 'application/json' }
-    });
+      const text = await upstream.text();
+      const out = { ...cors, 'Content-Type': 'application/json' };
+      const retryAfter = upstream.headers.get('retry-after');
+      if (retryAfter) out['Retry-After'] = retryAfter;
+      return new Response(text, { status: upstream.status, headers: out });
+    } catch (e) {
+      return json({ error: { message: 'Worker could not reach the API: ' + String(e && e.message || e) } }, 502, cors);
+    }
   }
 };
 

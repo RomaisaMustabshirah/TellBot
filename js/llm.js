@@ -32,7 +32,19 @@ const LLM = {
       if (gap > 0) await new Promise(r => setTimeout(r, gap));
       this._last = Date.now();
 
-      res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+      try {
+        res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+      } catch (e) {
+        // The browser got no usable answer (connection dropped, or the Worker
+        // blocked this page's address). Try a few times before giving up.
+        if (attempt < 3) {
+          if (this.onWait) this.onWait(5000);
+          await new Promise(r => setTimeout(r, 5000));
+          if (this.onWait) this.onWait(0);
+          continue;
+        }
+        throw new Error(`Couldn't reach the AI from ${location.origin}. Check your internet connection, and that this address is in ALLOWED_ORIGINS in the Cloudflare Worker.`);
+      }
       if (res.ok) break;
 
       const txt = await res.text().catch(() => '');
