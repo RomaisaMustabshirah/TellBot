@@ -24,15 +24,50 @@ const LLM = {
       throw new Error('Demo mode has no AI connection.');
     }
 
-    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
-    if (!res.ok) {
+    // Free API plans only allow so many requests a minute, so space them out
+    // and wait when the API says to slow down, instead of giving up.
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      const gap = this.minGapMs - (Date.now() - this._last);
+      if (gap > 0) await new Promise(r => setTimeout(r, gap));
+      this._last = Date.now();
+
+      res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+      if (res.ok) break;
+
       const txt = await res.text().catch(() => '');
+      if (res.status === 429 && attempt < 8) {
+        const wait = this._retryWait(txt, res, attempt);
+        if (wait <= 5 * 60 * 1000) {
+          if (this.onWait) this.onWait(wait);
+          await new Promise(r => setTimeout(r, wait));
+          if (this.onWait) this.onWait(0);
+          continue;
+        }
+        throw new Error('The API limit for today has been reached. Try again later.');
+      }
       throw new Error(`AI request failed (${res.status}): ${txt.slice(0, 160)}`);
     }
     const data = await res.json();
     const out = data?.choices?.[0]?.message?.content;
     if (!out) throw new Error('The AI returned an empty answer.');
     return out.trim();
+  },
+
+  minGapMs: 2500,
+  _last: 0,
+  onWait: null,
+
+  // Works out how long to wait from the error, e.g. "Please try again in 7.5s" or "in 2m3s".
+  _retryWait(text, res, attempt) {
+    const header = Number(res.headers.get('retry-after'));
+    if (header > 0) return header * 1000 + 500;
+    const m = String(text).match(/try again in\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:([\d.]+)s)?/i);
+    if (m && (m[1] || m[2] || m[3])) {
+      const ms = ((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0)) * 1000;
+      return Math.ceil(ms) + 1000;
+    }
+    return Math.min(60000, 10000 * (attempt + 1));
   },
 
   // Pulls a JSON object out of a model reply, even if it added extra text.

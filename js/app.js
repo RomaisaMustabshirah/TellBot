@@ -645,9 +645,14 @@
     const status = $('#batch-status');
     state.batch = true;
     btn.disabled = true;
+    let current = '';
+    LLM.onWait = ms => {
+      status.textContent = ms ? `${current} Hit the API limit, waiting ${Math.ceil(ms / 1000)} s…` : current;
+    };
     try {
       for (let i = 0; i < n; i++) {
-        status.textContent = `Running ${i + 1} of ${n}…`;
+        current = `Running ${i + 1} of ${n}…`;
+        status.textContent = current;
         await startSession(mode);
         renderLab();
       }
@@ -655,6 +660,7 @@
     } catch (e) {
       status.textContent = 'Stopped: ' + e.message;
     } finally {
+      LLM.onWait = null;
       state.batch = false;
       state.running = false;
       btn.disabled = false;
