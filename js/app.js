@@ -93,7 +93,22 @@
     }
   }
 
+  // In study mode the start page must not give away what TellBot is doing.
+  function renderIntroForStudy() {
+    const study = !!Settings.load().study;
+    const lead = $('#intro-lead');
+    if (!lead.dataset.full) lead.dataset.full = lead.textContent;
+    lead.textContent = study ? "TellBot is a chatbot. Say hi and see where the conversation goes." : lead.dataset.full;
+    $('#intro-preview').hidden = study;
+    $('#intro-modes').hidden = study;
+    if (study) document.querySelector('input[name="mode"][value="human"]').checked = true;
+    const title = $('#intro-title');
+    if (!title.dataset.full) title.dataset.full = title.innerHTML;
+    title.innerHTML = study ? 'Say hi to <em>TellBot.</em>' : title.dataset.full;
+  }
+
   function renderBackendNote() {
+    renderIntroForStudy();
     const s = Settings.load();
     const note = {
       demo: 'Demo mode: scripted questions, and the verdict uses typing only. Connect an AI in Settings for the real TellBot.',

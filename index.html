@@ -34,10 +34,10 @@
     <section id="screen-intro" class="screen active">
       <div class="intro-grid">
         <div>
-          <h1>Are you <em>human?</em></h1>
-          <p class="lead">TellBot just wants to chat. At least, that's how it seems. Quietly, it's working out whether you're human from what you write and how you write it: your pauses, your second thoughts, the rhythm of your hands.</p>
+          <h1 id="intro-title">Are you <em>human?</em></h1>
+          <p class="lead" id="intro-lead">TellBot just wants to chat. At least, that's how it seems. Quietly, it's working out whether you're human from what you write and how you write it: your pauses, your second thoughts, the rhythm of your hands.</p>
 
-          <div class="modes">
+          <div class="modes" id="intro-modes">
             <label class="mode">
               <input type="radio" name="mode" value="human" checked>
               <span><b>I'll chat with it</b><em>You talk to TellBot yourself.</em></span>
@@ -56,7 +56,7 @@
           <p id="backend-note" class="small muted"></p>
         </div>
 
-        <div class="preview" aria-hidden="true">
+        <div class="preview" id="intro-preview" aria-hidden="true">
           <div class="msg bot">Random question, but what's a smell you love?</div>
           <div class="msg user">rain on hot ground. my grandmothers house<span class="chip">4.8 s to first key · 9 del · 1 erased draft</span></div>
           <span class="note">silently noted: typed "i dont rea", then erased it</span>
