@@ -56,7 +56,7 @@ API_KEY          (your Groq key, added as a Secret)
 
 The address goes in `proxyUrl` in `js/config.js`.
 
-The free Groq tier only allows about 10 requests a minute per model, so TellBot spaces its requests out and waits when it hits the limit. The impostor uses a different, smaller model (`llama-3.1-8b-instant` by default, or whatever `IMPOSTOR_MODEL` is set to) so it doesn't eat into TellBot's limit. Bulk runs are slow because of this: about 2 minutes per conversation.
+The free Groq tier only allows about 10 requests a minute per model, so TellBot spaces its requests out and waits when it hits the limit. The impostor uses a different, smaller model (`openai/gpt-oss-20b` by default, or whatever `IMPOSTOR_MODEL` is set to) so it doesn't eat into TellBot's limit. Bulk runs are slow because of this: about 2 minutes per conversation.
 
 ## Files
 
