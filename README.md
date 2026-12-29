@@ -34,16 +34,18 @@ For every message: time before the first key, total time to write it, deletions,
 
 Open the folder in VS Code and start Live Server on `index.html`. It should open at `http://127.0.0.1:5500`.
 
-By default it talks to the Cloudflare Worker below. You can change that in Settings:
+By default it talks to the Vercel function below. You can change that in Settings:
 
 - Demo uses scripted lines and needs no API at all, which is useful for testing the interface
 - Direct lets you paste your own API key for local testing. The key only stays in your browser, so don't use this on the live site.
 
-## The Worker
+## The API key
 
-The API key can't be in the page code, since anyone could read it there, so it sits in a Cloudflare Worker (`worker/worker.js`) that passes the messages on to Groq.
+The API key can't be in the page code, since anyone could read it there, so it sits in a small server function that passes the messages on to Groq. It's deployed on Vercel at `https://tellbot.vercel.app/api/chat` (`api/chat.js`).
 
-To set one up, create a Worker in Cloudflare, paste in `worker/worker.js`, and add these under Settings → Variables and Secrets:
+I first used a Cloudflare Worker (`worker/worker.js`, still in the repo), but from my internet connection in Pakistan the `workers.dev` addresses kept getting cut off, so I moved it to Vercel.
+
+Either one needs these settings (environment variables on Vercel, Variables and Secrets on Cloudflare):
 
 ```
 BASE_URL         https://api.groq.com/openai/v1
@@ -52,7 +54,7 @@ ALLOWED_ORIGINS  https://romaisamustabshirah.github.io,http://127.0.0.1:5500
 API_KEY          (your Groq key, added as a Secret)
 ```
 
-Then put the Worker's URL in `proxyUrl` in `js/config.js`.
+The address goes in `proxyUrl` in `js/config.js`.
 
 The free Groq tier has rate limits, so if a lot of people use it at once it might stop answering for a bit.
 
@@ -68,7 +70,8 @@ js/interrogator.js  TellBot's instructions, topics and verdict
 js/impostor.js      the impostor and its fake typing
 js/lab.js           saves sessions and works out the stats
 js/app.js           runs the conversation and the screens
-worker/worker.js    the Cloudflare Worker
+api/chat.js         the Vercel function that holds the API key
+worker/worker.js    the old Cloudflare Worker version
 ```
 
 MIT license.

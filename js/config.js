@@ -4,7 +4,7 @@ const Settings = (() => {
 
   const defaults = {
     backend: 'proxy',                                 // 'demo' | 'proxy' | 'direct'
-    proxyUrl: 'https://tellbot-proxy.romaisa-mustabshirah25.workers.dev',
+    proxyUrl: 'https://tellbot.vercel.app/api',
     baseUrl: 'https://api.groq.com/openai/v1',        // any OpenAI-compatible endpoint
     apiKey: '',
     model: 'openai/gpt-oss-120b',                     // Groq free tier; check your provider's current model names
@@ -17,7 +17,10 @@ const Settings = (() => {
 
   function load() {
     try {
-      return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+      const s = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+      // The old Cloudflare address doesn't work from Pakistan; move saved settings over.
+      if (/workers\.dev/.test(s.proxyUrl || '')) s.proxyUrl = defaults.proxyUrl;
+      return s;
     } catch (e) {
       return { ...defaults };
     }

@@ -9,13 +9,19 @@
 
 function corsHeaders(request) {
   const origin = request.headers.get('origin') || '';
-  const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+  // Forgive small typing differences: quotes, spaces, a slash or path at the end, capitals.
+  const clean = v => {
+    const t = String(v).trim().replace(/^["']|["']$/g, '').trim();
+    try { return new URL(t).origin.toLowerCase(); } catch (e) { return t.replace(/\/+$/, '').toLowerCase(); }
+  };
+  const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map(clean).filter(Boolean);
+  allowed.push('https://romaisamustabshirah.github.io');
   const self = new URL(request.url).origin;
-  const ok = !origin || origin === self || allowed.length === 0 || allowed.includes(origin);
+  const ok = !origin || origin === self || allowed.includes(origin.toLowerCase());
   return {
     ok,
     headers: {
-      'Access-Control-Allow-Origin': ok && origin ? origin : (allowed.length === 0 ? '*' : 'null'),
+      'Access-Control-Allow-Origin': ok && origin ? origin : 'null',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Access-Control-Expose-Headers': 'Retry-After',
